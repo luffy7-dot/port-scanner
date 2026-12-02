@@ -17,7 +17,7 @@ def check_port(host, port, timeout=DEFAULT_TIMEOUT):
         client.close()
 
 def scan_ports(host, ports, timeout=DEFAULT_TIMEOUT):
-    """Check every port. Returna a list of (port, status) tuples."""
+    """Check every port. Returns a list of (port, status) tuples."""
     results = []
     for port in ports:
         status = check_port(host, port, timeout)
