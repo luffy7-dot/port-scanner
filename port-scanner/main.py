@@ -1,7 +1,7 @@
 import argparse
 import sys
-
 import scanner
+import utils
 
 
 def parse_ports(text):
@@ -24,7 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description="Scan TCP ports on a host.")
     parser.add_argument("--host", required=True,
                            help="host to scan, for example 127.0.0.1")
-    parser.add_argument("--ports", default="21,22,25,80,443",
+    parser.add_argument("--ports", default="21,22,23,25,53,80,110,143,443,445,3306,3389",
                            help="comma separated port list")
     parser.add_argument("--timeout", type=float, default=1.0,
                            help="seconds to wait per port")
@@ -37,11 +37,17 @@ def main():
         sys.exit(2)
 
     print(f"Scanning {args.host} on {len(ports)} ports...")
+    watch = utils.Stopwatch()
+    watch.begin()
     results = scanner.scan_ports(args.host, ports, args.timeout)
-    for port, status in results:
-        print(f"Port {port}: {status}")
-
+    watch.stop()
     open_count = sum(1 for _, status in results if status == "open")
+    print("   Port  Status        Service")
+    for port, status in results:
+        print(f"{port:>6}  {status:<12}  {utils.service_name(port)}")
+    print(f"{open_count} of {len(results)} ports are open "
+         f"(scan took {watch.elapsed:.1f} seconds)")
+
     sys.exit(0 if open_count > 0 else 1)
 
 
