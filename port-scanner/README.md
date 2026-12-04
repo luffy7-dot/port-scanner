@@ -30,41 +30,48 @@ source .venv/bin/activate
 
 ## Usage
 
-1. Port Scanning
+### 1. Port Scanning
 
+Scan a host:
+
+```bash
 python main.py --host 127.0.0.1
+```
 
 Scan specific ports:
 
+```bash
 python main.py --host 127.0.0.1 --ports 80,443,9999
+```
 
-## Output
+### 2. Banner Grabbing
 
-The scanner displays an organized table containing:
-- Port number
-- Port status (open/closed)
-- Identified service
-- Total open ports
-- Scan execution time
+Retrieve the service banner from a specific port:
 
-
-2. Banner Grabbing
-
-Retrieve the service banner:
-
+```bash
 python banner.py --host scanme.nmap.org --port 22
+```
 
-## Output
+**Example Output:**
 
+```text
 Banner from scanme.nmap.org:22:
-  SSH-2.0-OpenSSH_9.6p1
+  SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.4
+```
 
-Test a service that does not send an immediate banner:
+Test a port that does not send an immediate banner:
 
+```bash
 python banner.py --host scanme.nmap.org --port 80
+```
 
-The program handles silent services, closed ports, and connection timeouts by returning None and displaying an appropriate message.
+**Example Output:**
 
+```text
+No banner from scanme.nmap.org:80 (silent, closed, or a protocol that waits for you).
+```
+
+The banner grabber uses a 3-second timeout and handles connection errors, silent services, and empty responses without crashing.
 
 
 ## Technologies Used
