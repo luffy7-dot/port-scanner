@@ -30,23 +30,13 @@ source .venv/bin/activate
 
 ## Usage
 
-Run the scanner with the default list of well-known ports:
+1. Port Scanning
 
-```bash
 python main.py --host 127.0.0.1
-```
 
 Scan specific ports:
 
-```bash
-python main.py --host 127.0.0.1 --ports 22,80,443
-```
-
-Set a custom connection timeout:
-
-```bash
-python main.py --host 127.0.0.1 --timeout 2
-```
+python main.py --host 127.0.0.1 --ports 80,443,9999
 
 ## Output
 
@@ -57,11 +47,32 @@ The scanner displays an organized table containing:
 - Total open ports
 - Scan execution time
 
+
+2. Banner Grabbing
+
+Retrieve the service banner:
+
+python banner.py --host scanme.nmap.org --port 22
+
+## Output
+
+Banner from scanme.nmap.org:22:
+  SSH-2.0-OpenSSH_9.6p1
+
+Test a service that does not send an immediate banner:
+
+python banner.py --host scanme.nmap.org --port 80
+
+The program handles silent services, closed ports, and connection timeouts by returning None and displaying an appropriate message.
+
+
+
 ## Technologies Used
 
 - Python
 - Socket Programming
 - Argparse
+- TCP Networking
 - Git & GitHub
 - Ruff
 
