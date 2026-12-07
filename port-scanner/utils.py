@@ -2,11 +2,15 @@
 
 import time
 
+SCAN_DEFAULT_TIMEOUT = 1.0
+BANNER_DEFAULT_TIMEOUT = 3.0
+
 OPEN = "open"
 CLOSED = "closed"
 NO_RESPONSE = "no-response"
 BLOCKED = "blocked"
 ERROR = "error"
+
 
 WELL_KNOWN_PORTS = {
     21: "FTP", 
@@ -46,13 +50,16 @@ class Stopwatch:
     """Tiny timer: start it, stop it, read the seconds."""
 
     def __init__(self):
+        """Initialize the stopwatch."""
         self.start = 0.0
         self.elapsed = 0.0
 
     def begin(self):
+        """Start the stopwatch."""
         self.start = time.perf_counter()
 
     def stop(self):
+        """Stop the stopwatch and return elapsed time."""
         self.elapsed = time.perf_counter() - self.start
         return self.elapsed
 
