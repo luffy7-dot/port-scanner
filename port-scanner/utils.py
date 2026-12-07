@@ -2,6 +2,12 @@
 
 import time
 
+OPEN = "open"
+CLOSED = "closed"
+NO_RESPONSE = "no-response"
+BLOCKED = "blocked"
+ERROR = "error"
+
 WELL_KNOWN_PORTS = {
     21: "FTP", 
     22: "SSH", 
@@ -20,6 +26,21 @@ WELL_KNOWN_PORTS = {
 def service_name(port):
     """Return the common service for a port, or "unknown"."""
     return WELL_KNOWN_PORTS.get(port, "unknown")
+
+def parse_ports(text):
+    """Turn "22, 80, 443" into a sorted list of port numbers."""
+    ports = []
+    for chunk in text.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        port = int(chunk)
+        if not 1 <= port <= 65535:
+            raise ValueError(f"port {port} is out of range (1-65535)")
+        ports.append(port)
+    if not ports:
+        raise ValueError("no ports given")
+    return sorted(set(ports))
 
 class Stopwatch:
     """Tiny timer: start it, stop it, read the seconds."""

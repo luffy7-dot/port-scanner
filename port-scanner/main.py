@@ -1,24 +1,10 @@
+"""Command line interface for the port scanner tool."""
+
 import argparse
 import sys
+
 import scanner
 import utils
-
-
-def parse_ports(text):
-    """Turn "22, 80, 443" into a sorted list of port numbers."""
-    ports = []
-    for chunk in text.split(","):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        port = int(chunk)
-        if not 1 <= port <= 65535:
-            raise ValueError(f"port {port} is out of range (1-65535)")
-        ports.append(port)
-    if not ports:
-        raise ValueError("no ports given")
-    return sorted(set(ports))
-
 
 def main():
     parser = argparse.ArgumentParser(description="Scan TCP ports on a host.")
@@ -31,7 +17,7 @@ def main():
     args = parser.parse_args()
 
     try:
-        ports = parse_ports(args.ports)
+        ports = utils.parse_ports(args.ports)
     except ValueError as exc:
         print(f"Bad --ports value: {exc}")
         sys.exit(2)

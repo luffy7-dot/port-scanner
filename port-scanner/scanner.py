@@ -1,3 +1,5 @@
+"""TCP port checking: the engine of the scanner."""
+
 import socket
 
 DEFAULT_TIMEOUT = 1.0

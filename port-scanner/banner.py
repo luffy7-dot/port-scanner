@@ -1,3 +1,5 @@
+"""Banner grabbing: read the greetings services volunteer."""
+ 
 import socket
 
 DEFAULT_TIMEOUT = 3.0
@@ -20,7 +22,7 @@ def grab_banner(host, port, timeout=DEFAULT_TIMEOUT):
     return data.decode(errors="replace").strip()
 
 def http_banner(host, port=80, timeout=DEFAULT_TIMEOUT):
-    """Send a raw GET and return the response hea as text. None on failure."""
+    """Send a raw GET and return the response head as text. None on failure."""
     request = (
         f"GET / HTTP/1.1\r\n"
         f"Host: {host}\r\n"
