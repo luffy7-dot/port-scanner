@@ -3,16 +3,18 @@ import socket
 DEFAULT_TIMEOUT = 3.0
 
 def grab_banner(host, port, timeout=DEFAULT_TIMEOUT):
-    """Connect and read  the greeting a service volunteers. None if silent."""
-    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client.settimeout(timeout)
+    """Connect and read the greeting a service volunteers. None if silent."""
     try:
-        client.connect((host,port))
-        data = client.recv(1024)
-    except (socket.timeout, OSError):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+            client.settimeout(timeout)
+            client.connect((host, port))
+            data = client.recv(1024)
+    except socket.timeout:
         return None
-    finally:
-        client.close()
+    except ConnectionRefusedError:
+        return None
+    except OSError:
+        return None
     if not data:
         return None
     return data.decode(errors="replace").strip()
