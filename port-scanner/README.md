@@ -73,6 +73,54 @@ No banner from scanme.nmap.org:80 (silent, closed, or a protocol that waits for 
 
 The banner grabber uses a 3-second timeout and handles connection errors, silent services, and empty responses without crashing.
 
+### Error Handling and Resource Management
+
+- Uses specific exception handling for timeout and permission errors.
+
+- Handles unexpected network failures using OSError.
+
+- Uses with statements for automatic socket cleanup.
+
+- Prevents individual connection failures from interrupting the scanning process.
+
+- Banner grabbing returns None instead of crashing when a connection fails or no data is received.
+
+- Follows the Python exception hierarchy by handling specific exceptions before general exceptions.
+
+
+### HTTP Banner Grabbing
+
+- Added an optional `--http` flag to send an HTTP GET request instead of waiting for a service banner.
+- Retrieves and displays HTTP response headers, including server information and status codes.
+- Supports testing against a local HTTP server and external HTTP websites.
+- Demonstrates the importance of the HTTP `Host` header through request testing.
+- Plain HTTP requests do not support HTTPS/TLS connections.
+
+**Usage:**
+
+Normal banner grabbing:
+```bash
+python banner.py --host scanme.nmap.org --port 22
+```
+
+HTTP banner grabbing:
+```bash
+python banner.py --host example.com --port 80 --http
+```
+
+Local HTTP server testing:
+
+Terminal 1:
+```bash
+python -m http.server 8000
+```
+
+Terminal 2:
+```bash
+python banner.py --host 127.0.0.1 --port 8000 --http
+```
+
+
 
 ## Technologies Used
 
