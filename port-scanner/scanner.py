@@ -1,27 +1,39 @@
 """TCP port checking: the engine of the scanner."""
 
+import logging
 import socket
 
 import utils
 
-
+log = logging.getLogger("portscanner")
 def check_port(host, port, timeout=utils.SCAN_DEFAULT_TIMEOUT):
     """Try one TCP connection and classify the result."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
             client.settimeout(timeout)
             result = client.connect_ex((host, port))
+
         if result == 0:
-            return utils.OPEN
-        if result in (10013, 13, 1):
-            return utils.BLOCKED
-        return utils.CLOSED
-    except socket.timeout:
-        return utils.NO_RESPONSE
+            status = utils.OPEN
+        elif result in (10013, 13, 1):
+            status = utils.BLOCKED
+        else:
+            status = utils.CLOSED
+
+    except socket.timeout:  # noqa: UP041
+        status = utils.NO_RESPONSE
+
     except PermissionError:
-        return utils.BLOCKED
+        status = utils.BLOCKED
+
     except OSError:
-        return utils.ERROR
+        status = utils.ERROR
+
+    # This must be AFTER all classifications
+    log.debug("check_port %s:%s -> %s", host, port, status)
+
+    return status
+
 
 def scan_ports(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT):
     """Check every port. Returns a list of (port, status) tuples."""

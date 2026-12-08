@@ -1,8 +1,11 @@
 """Banner grabbing: read the greetings services volunteer."""
  
+import logging
 import socket
 
 import utils
+
+log = logging.getLogger("portscanner")
 
 def grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
     """Connect and read the greeting a service volunteers. None if silent."""
@@ -11,15 +14,28 @@ def grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
             client.settimeout(timeout)
             client.connect((host, port))
             data = client.recv(1024)
-    except socket.timeout:
+
+    except socket.timeout as exc:
+        log.debug("no banner from %s:%s (%s)", host, port, type(exc).__name__)
         return None
-    except ConnectionRefusedError:
+
+    except ConnectionRefusedError as exc:
+        log.debug("no banner from %s:%s (%s)", host, port, type(exc).__name__)
         return None
-    except OSError:
+
+    except OSError as exc:
+        log.debug("no banner from %s:%s (%s)", host, port, type(exc).__name__)
         return None
+
     if not data:
+        log.debug("no banner from %s:%s (empty response)", host, port)
         return None
-    return data.decode(errors="replace").strip()
+    
+    banner = data.decode(errors="replace").strip()
+
+    log.debug("grab_banner %s:%s -> %s chars", host, port, len(banner or ""))
+
+    return banner
 
 def http_banner(host, port=80, timeout=utils.BANNER_DEFAULT_TIMEOUT):
     """Send a raw GET and return the response head as text. None on failure."""
@@ -35,25 +51,35 @@ def http_banner(host, port=80, timeout=utils.BANNER_DEFAULT_TIMEOUT):
             client.connect((host, port))
             client.sendall(request.encode())
             chunks = []
+
             while True:
                 data = client.recv(1024)
                 if not data:
                     break
                 chunks.append(data)
-    except (socket.timeout, OSError):
-        return None
-    text = b"".join(chunks).decode(errors="replace")
-    return text.split("\r\n\r\n")[0]
 
+    except (socket.timeout, OSError) as exc:
+        log.debug("no banner from %s:%s (%s)", host, port, type(exc).__name__)
+        return None
+
+    text = b"".join(chunks).decode(errors="replace")
+    head = text.split("\r\n\r\n")[0]
+    log.debug("http_banner %s:%s -> %s chars", host, port, len(head or ""))
+    return head
 
 if __name__ == "__main__":
     import argparse
+    
+    import logger as logger_setup
 
     parser = argparse.ArgumentParser(description="Grab one service banner.")
     parser.add_argument("--host", required=True)
     parser.add_argument("--port", type=int, default=22)
     parser.add_argument("--http", action="store_true", help="send a GET request instead of waiting for a banner")
+    
     args = parser.parse_args()
+
+    logger_setup.setup_logging()
 
     if args.http:
         head = http_banner(args.host, args.port)
