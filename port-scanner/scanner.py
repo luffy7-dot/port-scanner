@@ -78,13 +78,13 @@ def _check_and_record(host, port, timeout, results):
     results.append((port, status))
 
 
-if __name__ == "__main__":
-    import time
+# if __name__ == "__main__":
+#     import time
 
-    quiet_host = "10.255.255.1"
-    quiet_ports = list(range(21, 121))   #100 doors all silent
-    for crew in (5, 50, 200):
-        start = time.perf_counter()
-        scan_ports(quiet_host, quiet_ports, timeout=0.5, max_workers=crew)
-        seconds = time.perf_counter() - start
-        print(f"max_workers={crew:>3}: {seconds:5.2f}s")
+#     quiet_host = "10.255.255.1"
+#     quiet_ports = list(range(21, 121))   #100 doors all silent
+#     for crew in (5, 50, 200):
+#         start = time.perf_counter()
+#         scan_ports(quiet_host, quiet_ports, timeout=0.5, max_workers=crew)
+#         seconds = time.perf_counter() - start
+#         print(f"max_workers={crew:>3}: {seconds:5.2f}s")

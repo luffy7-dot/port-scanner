@@ -20,7 +20,7 @@ def main():
     
     args = parser.parse_args()
 
-    if not 1<= args.max_workers <= 200:
+    if not 1 <= args.max_workers <= 200:
         print("--max-workers must be between 1 and 200")
         sys.exit(2)
 
