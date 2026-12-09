@@ -11,6 +11,10 @@ A lightweight TCP port scanner developed using Python to identify open and close
 - **Readable Output:** Displays port numbers, their status and associated service names in an aligned table.
 - **Scan Summary:** Reports the total number of open ports and the time taken to complete the scan.
 - **Input Validation:** Handles invalid port numbers and empty port lists with appropriate error messages.
+- **Multithreaded Scanning:** Uses `ThreadPoolExecutor` to scan multiple ports concurrently with a fixed pool of reusable worker threads.
+- **Configurable Workers:** Allows users to control the maximum number of concurrent workers using the `--max-workers` option (1–200).
+- **Efficient Result Collection:** Uses `as_completed()` to collect completed scanning tasks and sorts the final results by port number.
+- **Resource Management:** Automatically manages worker thread cleanup using the executor's context manager.
 
 ## Getting Started
 
@@ -44,7 +48,57 @@ Scan specific ports:
 python main.py --host 127.0.0.1 --ports 80,443,9999
 ```
 
-### 2. Banner Grabbing
+Configure the connection timeout:
+
+```bash
+python main.py --host 127.0.0.1 --timeout 2
+```
+
+### 2. Multithreaded Port Scanning
+
+The scanner uses a thread pool to check multiple ports simultaneously.
+
+Set the maximum number of workers:
+
+```bash
+python main.py --host 127.0.0.1 --max-workers 20
+```
+
+Run with different worker counts:
+
+```bash
+python main.py --host 127.0.0.1 --max-workers 5
+python main.py --host 127.0.0.1 --max-workers 50
+python main.py --host 127.0.0.1 --max-workers 200
+```
+
+The default worker count is 50 if `--max-workers` is not specified.
+
+The accepted range is 1–200. Values outside this range are rejected with an error message and exit code 2.
+
+**Example Output:**
+
+```text
+Scanning 127.0.0.1 on 12 ports...
+   Port  Status        Service
+    21  closed        FTP
+    22  closed        SSH
+    23  closed        Telnet
+    25  closed        SMTP
+    53  closed        DNS
+    80  closed        HTTP
+   110  closed        POP3
+   143  closed        IMAP
+   443  closed        HTTPS
+   445  closed        SMB
+  3306  closed        MySQL
+  3389  closed        RDP
+0 of 12 ports are open (scan took 0.0011 seconds)
+```
+
+The output shows the port status, associated service and total scanning time. Actual results and execution time depend on the target host and network conditions.
+
+### 3. Banner Grabbing
 
 Retrieve the service banner from a specific port:
 
@@ -76,17 +130,13 @@ The banner grabber uses a 3-second timeout and handles connection errors, silent
 ### Error Handling and Resource Management
 
 - Uses specific exception handling for timeout and permission errors.
-
 - Handles unexpected network failures using OSError.
-
 - Uses with statements for automatic socket cleanup.
-
 - Prevents individual connection failures from interrupting the scanning process.
-
 - Banner grabbing returns None instead of crashing when a connection fails or no data is received.
-
 - Follows the Python exception hierarchy by handling specific exceptions before general exceptions.
-
+- Uses a ThreadPoolExecutor context manager to ensure worker threads are properly shut down after scanning.
+- Collects task results through Future objects and handles completion using as_completed().
 
 ### HTTP Banner Grabbing
 
@@ -99,11 +149,13 @@ The banner grabber uses a 3-second timeout and handles connection errors, silent
 **Usage:**
 
 Normal banner grabbing:
+
 ```bash
 python banner.py --host scanme.nmap.org --port 22
 ```
 
 HTTP banner grabbing:
+
 ```bash
 python banner.py --host example.com --port 80 --http
 ```
@@ -111,21 +163,23 @@ python banner.py --host example.com --port 80 --http
 Local HTTP server testing:
 
 Terminal 1:
+
 ```bash
 python -m http.server 8000
 ```
 
 Terminal 2:
+
 ```bash
 python banner.py --host 127.0.0.1 --port 8000 --http
 ```
-
-
 
 ## Technologies Used
 
 - Python
 - Socket Programming
+- ThreadPoolExecutor
+- concurrent.futures
 - Argparse
 - TCP Networking
 - Git & GitHub

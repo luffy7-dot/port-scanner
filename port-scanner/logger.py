@@ -10,8 +10,8 @@ def setup_logging(verbose=False, log_file="scan.log"):
     logger.setLevel(logging.DEBUG)
     
     console = logging.StreamHandler()
-    console.setLevel(logging.DEBUG if verbose else logging.WARNING)
-    # console.setLevel(logging.INFO if verbose else logging.WARNING)
+    # console.setLevel(logging.DEBUG if verbose else logging.WARNING)
+    console.setLevel(logging.INFO if verbose else logging.WARNING)
     console.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
 
     logfile = logging.FileHandler(log_file, encoding="UTF-8")
