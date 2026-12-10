@@ -1,9 +1,10 @@
 """TCP port checking: the engine of the scanner."""
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import logging
+import queue
 import socket
 import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import utils
 
@@ -58,24 +59,50 @@ def scan_ports(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT, max_workers=50, 
         return results
 
 def scan_ports_threads(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT):
-    """Scan ports concurrently using one thread per port."""
+    """One thread per port, results guarded by a lock."""
     results = []
-    threads = []
+    lock = threading.Lock()
 
-    for port in ports:
-        thread = threading.Thread(target=_check_and_record, args=(host, port, timeout, results))
-        threads.append(thread)
+    def check_and_record(port):
+        status = check_port(host, port, timeout)
+        with lock:
+            results.append((port, status))
+    
+    threads = [threading.Thread(target=check_and_record, args=(port,)) for port in ports]
+    
+
+    for thread in threads:
         thread.start()
-
     for thread in threads:
         thread.join()
     
     results.sort()
     return results
 
-def _check_and_record(host, port, timeout, results):
-    status = check_port(host, port, timeout)
-    results.append((port, status))
+def scan_ports_threads_queue(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT):
+    """One thread per port, results handed over a thread-safe queue."""
+    answers = queue.Queue()
+
+    def check_and_record(port):
+        answers.put((port, check_port(host, port, timeout)))
+    
+    threads = [threading.Thread(target=check_and_record, args=(port,)) for port in ports]
+
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    results = []
+    while not answers.empty():
+        results.append(answers.get())
+    
+    results.sort()
+    return results
+
+# def _check_and_record(host, port, timeout, results):
+#     status = check_port(host, port, timeout)
+#     results.append((port, status))
 
 
 # if __name__ == "__main__":

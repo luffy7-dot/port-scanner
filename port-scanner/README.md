@@ -15,6 +15,9 @@ A lightweight TCP port scanner developed using Python to identify open and close
 - **Configurable Workers:** Allows users to control the maximum number of concurrent workers using the `--max-workers` option (1–200).
 - **Efficient Result Collection:** Uses `as_completed()` to collect completed scanning tasks and sorts the final results by port number.
 - **Resource Management:** Automatically manages worker thread cleanup using the executor's context manager.
+- **Thread Safety:** Uses `threading.Lock()` to protect shared results during manual multithreaded port scanning.
+- **Thread-Safe Queue:** Demonstrates `queue.Queue()` for safely collecting results from multiple worker threads without manually managing locks.
+- **Race Condition Demonstration:** Includes `race_demo.py` to demonstrate lost updates in an unprotected shared counter and how a Lock prevents them.
 
 ## Getting Started
 
@@ -127,6 +130,60 @@ No banner from scanme.nmap.org:80 (silent, closed, or a protocol that waits for 
 
 The banner grabber uses a 3-second timeout and handles connection errors, silent services, and empty responses without crashing.
 
+### 4. Thread Safety: Locks and Queues
+
+This section demonstrates race conditions, lost updates, and different approaches to safely handling shared data across multiple threads.
+
+**Race Condition Demonstration**
+
+Run the counter experiment:
+
+```bash
+python race_demo.py
+```
+
+The program creates 10 threads, each performing 100,000 counter increments.
+
+**Example Output:**
+
+```text
+expected: 1000000
+unsafe:   (variable result)
+with lock: 1000000
+```
+
+The unsafe counter may produce fewer increments due to race conditions and lost updates. The result can vary depending on thread scheduling and the Python execution environment.
+
+The locked counter consistently produces the expected result of 1,000,000.
+
+**Lock-Based Thread Safety**
+
+The `scan_ports_threads()` function uses `threading.Lock()` to protect the shared results list.
+
+- Multiple threads check ports concurrently.
+- A Lock protects the shared list during result insertion.
+- Network operations happen outside the critical section to avoid unnecessary waiting.
+- Results are sorted by port number after all threads finish.
+
+**Queue-Based Thread Safety**
+
+The `scan_ports_threads_queue()` function uses Python's `queue.Queue()` to collect results safely.
+
+- Multiple worker threads add results using `put()`.
+- The main thread collects results using `get()`.
+- The queue handles synchronization internally.
+- Results are sorted before being returned.
+
+Both implementations demonstrate thread-safe result collection without changing the production scanning workflow.
+
+**ThreadPoolExecutor Result Collection**
+
+The production `scan_ports()` function uses `ThreadPoolExecutor` and `as_completed()`.
+
+Worker threads execute port checks and return results through Future objects. The main thread collects completed results and updates the shared results list.
+
+Since only the main thread modifies the results list, an additional Lock is not required for result collection.
+
 ### Error Handling and Resource Management
 
 - Uses specific exception handling for timeout and permission errors.
@@ -180,6 +237,8 @@ python banner.py --host 127.0.0.1 --port 8000 --http
 - Socket Programming
 - ThreadPoolExecutor
 - concurrent.futures
+- threading
+- queue
 - Argparse
 - TCP Networking
 - Git & GitHub
