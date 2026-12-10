@@ -39,7 +39,10 @@ def check_port(host, port, timeout=utils.SCAN_DEFAULT_TIMEOUT):
 
 
 def scan_ports(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT, max_workers=50, progress=None):
-    """Scan ports with a bounded thread pool. Sorted (port, status) tuples back."""
+    """Scan ports concurrently using ThreadPoolExecutor.
+
+    Results are collected in the main thread via as_completed().
+    Worker threads never modify the shared results list, so no lock is required."""
     results = []
 
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
