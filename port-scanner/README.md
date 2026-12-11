@@ -244,6 +244,15 @@ python banner.py --host 127.0.0.1 --port 8000 --http
 - Git & GitHub
 - Ruff
 
+## Scanning policy and ethics
+
+This tool performs active network scanning. It is built for learning and may ONLY be pointed at:
+- your own machine (127.0.0.1)
+- systems in your own lab that you own
+- scanme.nmap.org (Nmap public practice host)
+
+Do not scan systems you do not own or lack written permission to test. Keep worker counts low against shared targets. An open port is not an invitation - authorization is. Full authorization means getting it in writing BEFORE the first packet leaves your machine.
+
 ## Ethical Use
 
 This tool is intended for scanning only:

@@ -35,10 +35,20 @@ def main():
         print(f"Bad --ports value: {exc}")
         sys.exit(2)
 
+    def show_progress(done, total):
+        if done % 25 == 0 or done == total:
+            print(f" progress: {done}/{total} ports checked")
+    
+    total_checks = len(ports)
+
+    if total_checks > 1000:
+        print(f"\033[91mWARNING: this scan will attempt {total_checks} connections."
+         "Large scans need authorization AND patience\033[0m")
+
     print(f"Scanning {args.host} on {len(ports)} ports...")
     watch = utils.Stopwatch()
     watch.begin()
-    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers)
+    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers, progress=show_progress)
     watch.stop()
     open_count = sum(1 for _, status in results if status == utils.OPEN)
     print("   Port  Status        Service")

@@ -2,9 +2,11 @@
  
 import logging
 import socket
+import threading
 
 import utils
 
+BANNER_SEMAPHORE = threading.Semaphore(20)
 log = logging.getLogger("portscanner")
 
 def grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
@@ -36,6 +38,11 @@ def grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
     log.debug("grab_banner %s:%s -> %s chars", host, port, len(banner or ""))
 
     return banner
+
+def polite_grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
+    """grab_banner with a global cap on simultaneous grabs."""
+    with BANNER_SEMAPHORE:
+        return grab_banner(host, port, timeout)
 
 def http_banner(host, port=80, timeout=utils.BANNER_DEFAULT_TIMEOUT):
     """Send a raw GET and return the response head as text. None on failure."""
@@ -84,7 +91,7 @@ if __name__ == "__main__":
     if args.http:
         head = http_banner(args.host, args.port)
     else:
-        head = grab_banner(args.host, args.port)
+        head = polite_grab_banner(args.host, args.port)
 
     if head:
         print(
