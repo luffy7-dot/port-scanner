@@ -41,9 +41,9 @@ def main():
     
     total_checks = len(ports)
 
-    if total_checks > 1000:
-        print(f"\033[91mWARNING: this scan will attempt {total_checks} connections."
-         "Large scans need authorization AND patience\033[0m")
+    if total_checks > 10:
+        print(f"\033[91mfWARNING: this scan will attempt {total_checks} connections."
+        "Large scans need authorization AND patience\033[0m")
 
     print(f"Scanning {args.host} on {len(ports)} ports...")
     watch = utils.Stopwatch()
