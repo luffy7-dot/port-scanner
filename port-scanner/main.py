@@ -3,6 +3,7 @@
 import argparse
 import logging
 import sys
+import threading
 
 import logger as logger_setup
 import scanner
@@ -42,13 +43,22 @@ def main():
     total_checks = len(ports)
 
     if total_checks > 10:
-        print(f"\033[91mfWARNING: this scan will attempt {total_checks} connections."
+        print(f"\033[91mWARNING: this scan will attempt {total_checks} connections."
         "Large scans need authorization AND patience\033[0m")
 
     print(f"Scanning {args.host} on {len(ports)} ports...")
     watch = utils.Stopwatch()
     watch.begin()
-    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers, progress=show_progress)
+
+    stop_event = threading.Event()
+
+    try:
+        results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers, progress=show_progress, stop_event=stop_event)
+    
+    except KeyboardInterrupt:
+        print("\nInterrupted before scanning started.")
+        sys.exit(130)
+
     watch.stop()
     open_count = sum(1 for _, status in results if status == utils.OPEN)
     print("   Port  Status        Service")
@@ -57,6 +67,9 @@ def main():
     print(f"{open_count} of {len(results)} ports are open "
          f"(scan took {watch.elapsed:.4f} seconds)")
 
+    if stop_event.is_set():
+        print(f"\nScan interrupted - {len(results)} of {len(ports)} ports checked. ""Partial results above.")
+        sys.exit(130)
     sys.exit(0 if open_count > 0 else 1)
 
 

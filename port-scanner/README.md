@@ -231,6 +231,17 @@ Terminal 2:
 python banner.py --host 127.0.0.1 --port 8000 --http
 ```
 
+## Exit Codes
+
+The scanner uses the following exit codes:
+
+| Exit Code | Meaning |
+|-----------|---------|
+| 0 | Scan completed and at least one open port was found. |
+| 1 | Scan completed but no open ports were found. |
+| 2 | Invalid input or incorrect arguments. |
+| 130 | Scan interrupted by Ctrl+C. Partial results are printed. |
+
 ## Technologies Used
 
 - Python

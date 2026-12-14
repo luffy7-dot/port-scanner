@@ -38,25 +38,34 @@ def check_port(host, port, timeout=utils.SCAN_DEFAULT_TIMEOUT):
     return status
 
 
-def scan_ports(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT, max_workers=50, progress=None):
-    """Scan ports concurrently using ThreadPoolExecutor.
-
-    Results are collected in the main thread via as_completed().
-    Worker threads never modify the shared results list, so no lock is required."""
+def scan_ports(host, ports, timeout=utils.SCAN_DEFAULT_TIMEOUT, max_workers=50, progress=None, stop_event=None):
+    """Scan ports with a bounded pool; stop_event asks it to stop early."""
     results = []
 
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = {}
         for port in ports:
+            if stop_event is not None and stop_event.is_set():
+                break
             futures[pool.submit(check_port, host, port, timeout)] = port
 
         total = len(futures)
         done = 0
-        for future in as_completed(futures):
-            results.append((futures[future], future.result()))
-            done += 1
-            if progress is not None:
-                progress(done, total)
+        try:
+            for future in as_completed(futures):
+                results.append((futures[future], future.result()))
+                done += 1
+                if progress is not None:
+                    progress(done, total)
+                if stop_event is not None and stop_event.is_set():
+                    break
+        except KeyboardInterrupt:
+            if stop_event is not None:
+                stop_event.set()
+            log.info("interrupted - %s of %s ports answered before stop", done, total)
+
+        finally: 
+            pool.shutdown(wait=False, cancel_futures=True)
 
         results.sort()
         return results
