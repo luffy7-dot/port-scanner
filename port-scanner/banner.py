@@ -17,7 +17,7 @@ def grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
             client.connect((host, port))
             data = client.recv(1024)
 
-    except socket.timeout as exc:
+    except TimeoutError as exc:
         log.debug("no banner from %s:%s (%s)", host, port, type(exc).__name__)
         return None
 
@@ -65,7 +65,7 @@ def http_banner(host, port=80, timeout=utils.BANNER_DEFAULT_TIMEOUT):
                     break
                 chunks.append(data)
 
-    except (socket.timeout, OSError) as exc:
+    except (TimeoutError, OSError) as exc:
         log.debug("no banner from %s:%s (%s)", host, port, type(exc).__name__)
         return None
 
