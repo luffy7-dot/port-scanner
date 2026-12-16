@@ -1,6 +1,6 @@
 """Banner grabbing: read the greetings services volunteer."""
- 
 import logging
+import re
 import socket
 import threading
 
@@ -8,6 +8,13 @@ import utils
 
 BANNER_SEMAPHORE = threading.Semaphore(20)
 log = logging.getLogger("portscanner")
+SERVICE_PATTERNS = [
+    (re.compile(r"OpenSSh[_ ]([\d.]+)"), "OpenSSH"),
+    (re.compile(r"nginx/([\d.]+)"), "nginx"),
+    (re.compile(r"Apache[/ ]([\d.]+)"), "Apache"),
+    (re.compile(r"vsftpd[ /]([\d.]+)"), "vsftpd"),
+    (re.compile(r"SSH-2\.0-(\S+)"), "SSH"),
+]
 
 def grab_banner(host, port, timeout=utils.BANNER_DEFAULT_TIMEOUT):
     """Connect and read the greeting a service volunteers. None if silent."""
@@ -73,6 +80,16 @@ def http_banner(host, port=80, timeout=utils.BANNER_DEFAULT_TIMEOUT):
     head = text.split("\r\n\r\n")[0]
     log.debug("http_banner %s:%s -> %s chars", host, port, len(head or ""))
     return head
+
+def parse_service(banner):
+    """Pull a product and version out of a banner. None if unknown."""
+    if not banner:
+        return None
+    for pattern, name in SERVICE_PATTERNS:
+        found = pattern.search(banner)
+        if found:
+            return f"{name} {found.group(1)}"
+    return None
 
 if __name__ == "__main__":
     import argparse

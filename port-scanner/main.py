@@ -5,6 +5,7 @@ import logging
 import sys
 import threading
 
+import banner as banner_module
 import logger as logger_setup
 import report
 import scanner
@@ -21,6 +22,7 @@ def main():
     parser.add_argument("--max-workers", type=int, default=50, help="parallel connections (1-200)")
     parser.add_argument("--json", action="store_true", help="save a JSON report in reports/")
     parser.add_argument("--csv", action="store_true", help="save a CSV report in reports/")
+    parser.add_argument("--banners", action="store_true", help="grab and parse banners from open ports after a scan")
 
     args = parser.parse_args()
 
@@ -71,6 +73,19 @@ def main():
     print(f"{open_count} of {len(results)} ports are open "
          f"(scan took {watch.elapsed:.4f} seconds)")
     
+    if args.banners:
+        print("Fingerprints:")
+        for port, status in results:
+            if status != utils.OPEN:
+                continue
+            text = banner_module.polite_grab_banner(args.host, port)
+            if text is None and port in (80, 8080, 8000):
+                text = banner_module.http_banner(args.host, port)
+            product = banner_module.parse_service(text)
+            service = utils.service_name(port)
+            print(f" {service}: {product or 'unknown product'}")
+            log.debug("fingerprint %s:%s -> %r", args.host, port, text)
+
     if args.json:
         print(f"JSON report: {report.save_json(results, args.host)}")
     
