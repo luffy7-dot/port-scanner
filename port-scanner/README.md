@@ -242,6 +242,63 @@ The scanner uses the following exit codes:
 | 2 | Invalid input or incorrect arguments. |
 | 130 | Scan interrupted by Ctrl+C. Partial results are printed. |
 
+### Scanning Multiple Targets
+
+The port scanner supports scanning multiple targets in a single command. Targets can be individual IP addresses, CIDR networks, dash-separated IP ranges, or hostnames.
+
+**Supported target formats:**
+
+- Single IP: `127.0.0.1`
+- CIDR network: `192.168.1.0/30`
+- IP range: `10.0.0.1-10.0.0.5`
+- Hostname: `scanme.nmap.org`
+- Multiple targets: `127.0.0.1,192.168.1.0/30,scanme.nmap.org`
+
+**Example – Scan a subnet:**
+
+```bash
+python main.py --targets "127.0.0.0/28" --ports 22,80,443 --max-workers 20
+```
+
+**Example – Scan multiple targets:**
+
+```bash
+python main.py --targets "127.0.0.1,127.0.0.2" --ports 22,80 --max-workers 20
+```
+
+**Example – Save individual reports:**
+
+```bash
+python main.py --targets "127.0.0.1,127.0.0.2" --ports 22,80 --json --csv
+```
+
+Each target gets its own scan results and report files.
+
+### Scan Cost Calculation
+
+Before scanning, the tool calculates the total number of connection attempts.
+
+**Formula:**
+
+`Total connections = Number of targets × Number of ports`
+
+The approximate timeout-work is:
+
+`Timeout-work = Targets × Ports × Timeout`
+
+For example:
+
+- `/28` network = 14 usable IP addresses.
+- Number of ports = 1.
+- Timeout = 1 second.
+- Total connection attempts = 14.
+
+A `/24` network contains 254 usable IPv4 addresses and would attempt 254 connections when scanning one port.
+
+Large scans display a warning before scanning begins. Actual scan duration depends on the timeout, number of workers, and network response times.
+
+**Scanning policy:** Only scan your own machine, your own lab, `scanme.nmap.org` within its permitted scanning policy, or systems for which you have explicit written authorization.
+
 ## Technologies Used
 
 - Python
